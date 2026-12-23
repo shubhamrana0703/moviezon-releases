@@ -4,6 +4,7 @@
 Modern 10-foot UI/UX overhaul and feature parity release for **Android TV** (`com.shubham.entertainmentworld.tv`) and **Samsung Tizen TV** (`entworld01` / `entworld01.EntertainmentWorld`).
 
 ## Highlights
+- Enlarged TV splash logo: the neon TV + speakers artwork now renders in a 70x56rem frame — 700x560 px at 1080p and 1400x1120 px at 4K (~1.72x larger visible graphic) — with `image-rendering: high-quality`, rebalanced top/bottom spacing and zero overlap or clipping against the single-line tagline, subtitle, 3 OTT pills, progress bar and bottom Powered badge. Phone/tablet splash sizing is unchanged.
 - Modern 10-foot TV overhaul: five-across 16:9 cinema tiles at 1920x1080 and 3840x2160, portrait poster detection, natural scrolling Hero banner, and a clean MovieZon header (Hindi, Search, My List, Change OTT, Settings).
 - Top-6 smart HD Hero carousel with HIN+ENG / HINDI language badges, smooth Banner Motion on/off, and up to 20 Continue Watching titles per active OTT.
 - Coming Soon release calendar for Netflix, Prime Video and JioHotstar, plus Watch Trailer 16:9 modal, interactive Cast & Director chips, Mark Season Watched, and Share card.

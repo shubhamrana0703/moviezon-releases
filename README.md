@@ -31,7 +31,7 @@ No source code, signing keys, credentials, or private configuration are stored h
 - The included apps check for updates automatically every 6 hours (and after device reboot) using Android JobScheduler, and show a native notification once per release.
 - Tapping the notification opens the in-app **Update Now** dialog directly.
 - After updating to MovieZon, future update checks use **`shubhamrana0703/moviezon-releases`** automatically (with the legacy repository fallback preserved).
-- Android TV v1.2.51 fixes ranked-row five-across tiles, natural-scroll Hero motion, player aspect/zoom/fullscreen, sleep timer, Up Next countdown, per-title track memory, Info overlay, Cast search/filters, trailer/share modals and refreshed bilingual TV settings/guide.
+- Android TV v1.2.51 (updated build) enlarges the TV splash logo to 700x560 px at 1080p (1400x1120 px at 4K, ~1.72x) with `image-rendering: high-quality`, rebalanced spacing and zero clipping/overlap against the tagline, OTT pills, progress bar and Powered badge, and includes ranked-row five-across tiles, natural-scroll Hero motion, player aspect/zoom/fullscreen, sleep timer, Up Next countdown, per-title track memory, Info overlay, Cast search/filters, trailer/share modals and refreshed bilingual TV settings/guide.
 
 ## Update Manifest (`version.json`)
 
@@ -48,7 +48,7 @@ https://github.com/shubhamrana0703/moviezon-releases/releases/latest/download/ve
 | Platform | File | Version | Size | SHA-256 |
 | --- | --- | --- | --- | --- |
 | Android Phone/Tablet | `MovieZon-v1.2.74.apk` | 1.2.74 (1274) | 958,064 bytes | `70d7f2dac7dd74c0947f0595ba7e393efd6829b9098418e1855cab95b2165bac` |
-| Android TV | `MovieZon-TV-v1.2.51.apk` | 1.2.51 (1251) | 814,336 bytes | `2280508440b147b2b81a78ff19b4c06c86fb508d92d0899457aabcec4d1f93aa` |
+| Android TV | `MovieZon-TV-v1.2.51.apk` | 1.2.51 (1251) | 814,336 bytes | `a56094d807277b8125a81fa4d032a348a8010b06c1d30a3cd8f44bae3fa7bf4f` |
 
 Both APKs are release builds signed with the existing preserved signing certificate (`CN=Shubham Rana`).
 
