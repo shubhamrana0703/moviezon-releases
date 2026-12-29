@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube-nocookie.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<title>MovieZon Trailer Player</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff;}
+iframe,#player{border:0;width:100%;height:100%;display:block;}
+#msg{display:none;position:fixed;inset:0;background:#0a0a10;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;box-sizing:border-box;gap:12px;}
+#msg.show{display:flex;}
+#msg h3{margin:0;font-size:20px;font-weight:700;}
+#msg p{margin:0;color:#b8bdc9;font-size:15px;max-width:520px;line-height:1.45;}
+</style>
+</head>
+<body>
+<div id="player"></div>
+<div id="msg"><h3 id="mt">Trailer unavailable</h3><p id="mp"></p></div>
+<script>
+(function () {
+    'use strict';
+    var YT_ORIGIN = 'https://shubhamrana0703.github.io';
+    var VIDEO_RE = /^[A-Za-z0-9_-]{11}$/;
+    var player = null;
+
+    function getParam(name) {
+        var qs = String(window.location.search || '').replace(/^\?/, '');
+        if (!qs) { return ''; }
+        var parts = qs.split('&');
+        for (var i = 0; i < parts.length; i++) {
+            var kv = parts[i].split('=');
+            if (decodeURIComponent(kv[0] || '') === name) {
+                return decodeURIComponent(kv.slice(1).join('=') || '');
+            }
+        }
+        return '';
+    }
+
+    function notify(payload) {
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage(JSON.stringify(payload), '*');
+            }
+        } catch (e) {}
+    }
+
+    function showError(title, text, code) {
+        var p = document.getElementById('player');
+        var m = document.getElementById('msg');
+        var mt = document.getElementById('mt');
+        var mp = document.getElementById('mp');
+        if (p) { p.style.display = 'none'; }
+        if (mt) { mt.textContent = title || 'Trailer unavailable'; }
+        if (mp) { mp.textContent = text || ''; }
+        if (m) { m.className = 'show'; }
+        notify({ mzTrailer: 'error', code: typeof code === 'number' ? code : -1 });
+    }
+
+    function describeYtError(code) {
+        var c = Number(code);
+        if (c === 101 || c === 150) { return 'The video owner disabled embedded playback for this trailer. Use Open in YouTube.'; }
+        if (c === 100) { return 'This trailer is unavailable, private, or removed on YouTube.'; }
+        if (c === 153) { return 'YouTube rejected the embedded player configuration (Error 153). Use Open in YouTube.'; }
+        if (c === 2) { return 'Invalid YouTube video ID. Use Open in YouTube.'; }
+        if (c === 5) { return 'HTML5 playback error on this device. Use Open in YouTube.'; }
+        return 'YouTube could not play this trailer in-app (Error ' + c + '). Use Open in YouTube.';
+    }
+
+    var vid = getParam('v');
+    if (!VIDEO_RE.test(vid)) {
+        showError('Invalid trailer link', 'A valid 11-character YouTube video ID is required.', 2);
+        return;
+    }
+
+    var autoplay = getParam('autoplay') === '0' ? 0 : 1;
+    var readySent = false;
+    var readyTimer = setTimeout(function () {
+        if (!readySent) {
+            showError('Trailer timed out', 'YouTube player did not respond in time. Use Open in YouTube.', -2);
+        }
+    }, 10000);
+
+    window.addEventListener('message', function (ev) {
+        try {
+            if (!ev || !ev.data) { return; }
+            var d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+            if (!d || !d.mzTrailerCmd || !player) { return; }
+            if (d.mzTrailerCmd === 'togglePlay') {
+                var st = player.getPlayerState ? player.getPlayerState() : -1;
+                if (st === 1) { player.pauseVideo(); } else { player.playVideo(); }
+            } else if (d.mzTrailerCmd === 'pause') {
+                if (player.pauseVideo) { player.pauseVideo(); }
+            } else if (d.mzTrailerCmd === 'play') {
+                if (player.playVideo) { player.playVideo(); }
+            }
+        } catch (e) {}
+    }, false);
+
+    window.onYouTubeIframeAPIReady = function () {
+        try {
+            player = new window.YT.Player('player', {
+                host: 'https://www.youtube-nocookie.com',
+                videoId: vid,
+                playerVars: {
+                    autoplay: autoplay,
+                    playsinline: 1,
+                    rel: 0,
+                    modestbranding: 1,
+                    enablejsapi: 1,
+                    origin: YT_ORIGIN
+                },
+                events: {
+                    onReady: function (ev) {
+                        readySent = true;
+                        clearTimeout(readyTimer);
+                        notify({ mzTrailer: 'ready', videoId: vid });
+                        if (autoplay && ev && ev.target && ev.target.playVideo) {
+                            try { ev.target.playVideo(); } catch (eP) {}
+                        }
+                    },
+                    onStateChange: function (ev) {
+                        var st = ev ? ev.data : -1;
+                        var t = 0;
+                        try { t = Number((ev.target.getCurrentTime() || 0).toFixed(2)); } catch (eT) {}
+                        notify({ mzTrailer: 'state', state: st, t: t });
+                    },
+                    onError: function (ev) {
+                        readySent = true;
+                        clearTimeout(readyTimer);
+                        var code = ev ? Number(ev.data) : -1;
+                        showError('Trailer unavailable in-app', describeYtError(code), code);
+                    }
+                }
+            });
+        } catch (eInit) {
+            readySent = true;
+            clearTimeout(readyTimer);
+            showError('Trailer unavailable in-app', 'Could not initialize the YouTube player. Use Open in YouTube.', -3);
+        }
+    };
+
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.onerror = function () {
+        readySent = true;
+        clearTimeout(readyTimer);
+        showError('YouTube unreachable', 'Could not load YouTube IFrame API. Use Open in YouTube.', -4);
+    };
+    document.head.appendChild(tag);
+})();
+</script>
+</body>
+</html>
