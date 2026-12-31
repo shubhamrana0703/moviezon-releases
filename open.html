@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Open in MovieZon</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #07070c;
+    --card: #12121b;
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f5f5fa;
+    --muted: #a6a7bd;
+    --accent: #e50914;
+    --accent-pv: #00a8e1;
+    --accent-hs: #2f6bff;
+    --ok: #2ecc71;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #1c1224 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #e50914, #ff5f6d);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .brand-name { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(229, 9, 20, 0.16);
+    border: 1px solid rgba(229, 9, 20, 0.45);
+    color: #ff99a0;
+    margin-bottom: 12px;
+  }
+  .pill.pv { background: rgba(0, 168, 225, 0.15); border-color: rgba(0, 168, 225, 0.45); color: #8cdfff; }
+  .pill.hs { background: rgba(47, 107, 255, 0.16); border-color: rgba(47, 107, 255, 0.45); color: #a9c5ff; }
+  .pill.err { background: rgba(255, 107, 107, 0.14); border-color: rgba(255, 107, 107, 0.45); color: #ffb3b3; }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .meta {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    word-break: break-all;
+  }
+  .meta strong { color: var(--text); }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: opacity 0.15s ease;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-primary { background: #ffffff; color: #09090f; }
+  .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: var(--border); font-weight: 600; }
+  .section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .section h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .note { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .status { font-size: 12.5px; color: var(--ok); min-height: 18px; margin-top: 2px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card" aria-live="polite">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">MZ</span>
+      <span class="brand-name">MovieZon</span>
+    </div>
+
+    <div id="state-valid" class="hidden">
+      <span id="ott-pill" class="pill">Netflix</span>
+      <h1>Watch this title in MovieZon</h1>
+      <p id="lead-text">Tap below to switch to the right OTT provider and open the exact Movie or Series Details page.</p>
+      <div class="meta">
+        <div>Provider: <strong id="meta-ott">Netflix</strong></div>
+        <div>Title ID: <strong id="meta-id"></strong></div>
+        <div id="meta-extra" class="hidden"></div>
+      </div>
+
+      <a id="open-btn" class="btn btn-primary" href="#">Open in MovieZon</a>
+      <button id="copy-btn" class="btn btn-secondary" type="button">Copy Share Link</button>
+      <div id="copy-status" class="status" role="status"></div>
+
+      <div class="section">
+        <h2>Don't have MovieZon installed?</h2>
+        <p class="note"><strong>Android Phone / Tablet:</strong> Get the latest officially published APK from the MovieZon releases repository (no automatic download or install).</p>
+        <a id="android-dl-btn" class="btn btn-secondary" href="https://github.com/shubhamrana0703/moviezon-releases/releases/latest" rel="noopener noreferrer">Download Android APK (Latest Release)</a>
+        <p class="note"><strong>iPhone / iPad (iOS):</strong> MovieZon for iOS is distributed as a private sideload IPA (no public download link). Install via your existing sideload tool (such as iloader), then reopen this saved HTTPS link and tap <strong>Open in MovieZon</strong>.</p>
+        <p class="note">Your link is saved in this browser so you can reopen or copy it after installing.</p>
+      </div>
+    </div>
+
+    <div id="state-invalid" class="hidden">
+      <span class="pill err">Invalid Link</span>
+      <h1>Invalid MovieZon share link</h1>
+      <p>This link is missing a supported provider (<code>nf</code>, <code>pv</code>, or <code>hs</code>) or a valid title ID. No app redirect was attempted.</p>
+      <a id="resume-last-btn" class="btn btn-primary hidden" href="#">Open Last Saved Share Link</a>
+      <a class="btn btn-secondary" href="https://github.com/shubhamrana0703/moviezon-releases/releases/latest" rel="noopener noreferrer">View Official MovieZon Releases</a>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var SHARE_ORIGIN = 'https://shubhamrana0703.github.io';
+  var SHARE_PATH = '/moviezon-releases/open.html';
+  var RELEASES_LATEST_URL = 'https://github.com/shubhamrana0703/moviezon-releases/releases/latest';
+  var RELEASES_API_URL = 'https://api.github.com/repos/shubhamrana0703/moviezon-releases/releases/latest';
+  var DOWNLOAD_PREFIX = 'https://github.com/shubhamrana0703/moviezon-releases/releases/download/';
+  var LAST_LINK_KEY = 'mz_last_share_url';
+
+  var OTT_NAMES = { nf: 'Netflix', pv: 'Prime Video', hs: 'JioHotstar' };
+
+  function canonicalOtt(raw) {
+    var v = String(raw || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+    if (v === 'netflix') return 'nf';
+    if (v === 'prime' || v === 'primevideo') return 'pv';
+    if (v === 'hotstar' || v === 'jiohotstar') return 'hs';
+    if (v === 'nf' || v === 'pv' || v === 'hs') return v;
+    return '';
+  }
+
+  function safeId(raw, maxLen) {
+    var v = String(raw || '').replace(/^\s+|\s+$/g, '');
+    if (!v || v.length > maxLen) return '';
+    return /^[A-Za-z0-9_-]+$/.test(v) ? v : '';
+  }
+
+  function parseParams() {
+    var sp = new URLSearchParams(window.location.search || '');
+    var ott = canonicalOtt(sp.get('ott'));
+    var id = safeId(sp.get('id'), 64);
+    if (!ott || !id) return null;
+    var season = safeId(sp.get('season'), 32);
+    var ep = safeId(sp.get('ep'), 32);
+    var noAuto = sp.get('noauto') === '1';
+    return { ott: ott, id: id, season: season, ep: ep, noAuto: noAuto };
+  }
+
+  var parsed = parseParams();
+  var validEl = document.getElementById('state-valid');
+  var invalidEl = document.getElementById('state-invalid');
+
+  if (!parsed) {
+    invalidEl.classList.remove('hidden');
+    if (!window.location.search || window.location.search === '?') {
+      try {
+        var lastSaved = window.localStorage.getItem(LAST_LINK_KEY) || '';
+        if (lastSaved.indexOf(SHARE_ORIGIN + SHARE_PATH + '?') === 0) {
+          var lastU = new URL(lastSaved);
+          var lo = canonicalOtt(lastU.searchParams.get('ott'));
+          var li = safeId(lastU.searchParams.get('id'), 64);
+          if (lo && li) {
+            var lsParts = ['ott=' + encodeURIComponent(lo), 'id=' + encodeURIComponent(li)];
+            var lse = safeId(lastU.searchParams.get('season'), 32);
+            var lep = safeId(lastU.searchParams.get('ep'), 32);
+            if (lse) lsParts.push('season=' + encodeURIComponent(lse));
+            if (lep) lsParts.push('ep=' + encodeURIComponent(lep));
+            var rb = document.getElementById('resume-last-btn');
+            rb.setAttribute('href', SHARE_ORIGIN + SHARE_PATH + '?' + lsParts.join('&'));
+            rb.classList.remove('hidden');
+          }
+        }
+      } catch (eLast) {}
+    }
+    return;
+  }
+
+  validEl.classList.remove('hidden');
+
+  var qParts = ['ott=' + encodeURIComponent(parsed.ott), 'id=' + encodeURIComponent(parsed.id)];
+  if (parsed.season) qParts.push('season=' + encodeURIComponent(parsed.season));
+  if (parsed.ep) qParts.push('ep=' + encodeURIComponent(parsed.ep));
+  var query = qParts.join('&');
+
+  var mzUrl = 'mz://title?' + query;
+  var canonicalHttps = SHARE_ORIGIN + SHARE_PATH + '?' + query;
+
+  try { window.localStorage.setItem(LAST_LINK_KEY, canonicalHttps); } catch (eLs) {}
+  try { window.sessionStorage.setItem(LAST_LINK_KEY, canonicalHttps); } catch (eSs) {}
+
+  var ottName = OTT_NAMES[parsed.ott] || 'MovieZon';
+  var pill = document.getElementById('ott-pill');
+  pill.textContent = ottName;
+  if (parsed.ott === 'pv') pill.classList.add('pv');
+  else if (parsed.ott === 'hs') pill.classList.add('hs');
+
+  document.getElementById('meta-ott').textContent = ottName;
+  document.getElementById('meta-id').textContent = parsed.id;
+  if (parsed.season || parsed.ep) {
+    var extra = document.getElementById('meta-extra');
+    var bits = [];
+    if (parsed.season) bits.push('Season: ' + parsed.season);
+    if (parsed.ep) bits.push('Episode: ' + parsed.ep);
+    extra.textContent = bits.join(' · ');
+    extra.classList.remove('hidden');
+  }
+
+  var openBtn = document.getElementById('open-btn');
+  openBtn.setAttribute('href', mzUrl);
+
+  var copyStatus = document.getElementById('copy-status');
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    function done() { copyStatus.textContent = 'Share link copied — reopen it anytime after install.'; }
+    function fallbackCopy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = canonicalHttps;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (eCopy) {
+        copyStatus.textContent = canonicalHttps;
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(canonicalHttps).then(done, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  // Resolve latest officially published Mobile APK URL strictly (no TV APK, no private IPA).
+  try {
+    var dlBtn = document.getElementById('android-dl-btn');
+    dlBtn.setAttribute('href', RELEASES_LATEST_URL);
+    if (window.fetch) {
+      window.fetch(RELEASES_API_URL, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.assets)) return;
+          for (var i = 0; i < data.assets.length; i++) {
+            var a = data.assets[i];
+            if (!a || !a.name || !a.browser_download_url) continue;
+            var name = String(a.name);
+            var url = String(a.browser_download_url);
+            if (/^MovieZon-v[0-9]+\.[0-9]+\.[0-9]+\.apk$/.test(name) &&
+                name.indexOf('-TV-') < 0 &&
+                url.indexOf(DOWNLOAD_PREFIX) === 0) {
+              dlBtn.setAttribute('href', url);
+              dlBtn.textContent = 'Download ' + name + (data.tag_name ? (' (' + data.tag_name + ')') : '');
+              break;
+            }
+          }
+        })
+        .catch(function () {});
+    }
+  } catch (eRel) {}
+
+  // Gentle single auto-attempt when arriving from a messaging app (user-initiated button stays active).
+  var attemptKey = 'mz_auto_tried_' + query;
+  var alreadyTried = false;
+  try { alreadyTried = window.sessionStorage.getItem(attemptKey) === '1'; } catch (eAt) {}
+  if (!parsed.noAuto && !alreadyTried) {
+    try { window.sessionStorage.setItem(attemptKey, '1'); } catch (eSet) {}
+    setTimeout(function () {
+      try { window.location.href = mzUrl; } catch (eNav) {}
+    }, 150);
+  }
+})();
+</script>
+</body>
+</html>
